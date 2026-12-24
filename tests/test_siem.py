@@ -116,3 +116,18 @@ def test_future_dated_events_do_not_trigger_current_window():
     correlator.process(event(101, "login_failed", src_ip="10.0.0.5"))
     alerts = correlator.process(event(50, "login_failed", src_ip="10.0.0.5"))
     assert not any(alert["rule_id"] == "AUTH-BRUTE-FORCE" for alert in alerts)
+
+
+def test_normalize_event_rejects_invalid_destination_ports():
+    import pytest
+    from mini_siem import normalize_event
+
+    for value in (-1, 0, 65536, 22.5, "not-a-port"):
+        with pytest.raises(ValueError, match="Invalid destination port"):
+            normalize_event({"timestamp": 1, "dst_port": value})
+
+
+def test_normalize_event_accepts_valid_destination_port():
+    from mini_siem import normalize_event
+
+    assert normalize_event({"timestamp": 1, "dst_port": "443"}).dst_port == 443
