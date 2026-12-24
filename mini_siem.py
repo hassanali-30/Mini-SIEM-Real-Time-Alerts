@@ -62,6 +62,15 @@ def normalize_event(row: dict[str, Any]) -> Event:
         return default
 
     raw_port = pick("dst_port", "destination_port", "dport")
+    dst_port = None
+    if raw_port not in (None, ""):
+        try:
+            numeric_port = float(raw_port)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid destination port: {raw_port}") from exc
+        if not numeric_port.is_integer() or not 1 <= numeric_port <= 65535:
+            raise ValueError(f"Invalid destination port: {raw_port}")
+        dst_port = int(numeric_port)
     return Event(
         timestamp=parse_timestamp(pick("timestamp", "time", "@timestamp")),
         source=str(pick("source", "log_source", "source_type", default="unknown")),
@@ -69,7 +78,7 @@ def normalize_event(row: dict[str, Any]) -> Event:
         username=pick("username", "user", "user.name"),
         src_ip=pick("src_ip", "source_ip", "src", "source.address"),
         dst_ip=pick("dst_ip", "destination_ip", "dst", "destination.address"),
-        dst_port=int(float(raw_port)) if raw_port not in (None, "") else None,
+        dst_port=dst_port,
         status=pick("status", "result", "outcome"),
         host=pick("host", "hostname", "host.name"),
         severity=pick("severity", "level"),
