@@ -13,7 +13,7 @@ dependencies = []
 test = ["pytest>=8,<9"]
 
 [project.scripts]
-mini-siem = "mini_siem:main"
+mini-siem-gui = "mini_siem_gui:main"
 
 [tool.setuptools]
 py-modules = ["mini_siem"]
